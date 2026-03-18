@@ -1,5 +1,4 @@
-test.c
-*.o
+*.c
 a.out
 thumbs.db
 .DS_Store
