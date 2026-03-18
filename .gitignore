@@ -1,0 +1,6 @@
+test.c
+*.o
+a.out
+thumbs.db
+.DS_Store
+
