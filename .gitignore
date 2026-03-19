@@ -1,4 +1,6 @@
 *.c
+*.swp
+*.swo
 a.out
 thumbs.db
 .DS_Store
