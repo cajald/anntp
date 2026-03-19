@@ -1,7 +1,7 @@
-anntp -- async nntp library in C
-================================
+anntp -- a nntp implementation written in C
+===========================================
 
-anntp is a public-domain, TLS-capable, asynchronous C implementation for POSIX systems of the Network News Transfer Protocol (NNTP), used by Usenet and other similar networks.
+anntp is a public-domain, TLS-capable, C implementation for POSIX systems of the Network News Transfer Protocol (NNTP), used by Usenet and other similar networks.
 
 It is a single header with no dependencies by default (unless you enable TLS, then it depends on OpenSSL), and implements full RFC 977 and 3977.
 
@@ -34,18 +34,13 @@ Before including `anntp.h`, you can define any of these macros:
 Usage
 ~~~~~
 
-Before anything, call the `anntp_init()` routine.
-
-The entire API is based on the idea of **connections**, a connection abstracts the well, connection (*duh!*) from a client to a server.
-
-A connection is opened with `anntp_mkconn()`, it takes a server URL, and a bool asking weather to enable TLS or not (ignored if TLS is deactivated), and returns a (*heap-allocated*) connection pointer. It must be closed using `anntp_close()`.
-
-Use `anntp_send(connection, cmd)` to send a command, and get the message by using `anntp_read(connection)`, it returns an unsigned char.
+see the doc/ dir
 
 TODOs
 -----
 
 * A higher-level API
+* More
 
 License
 -------

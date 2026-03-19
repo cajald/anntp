@@ -308,5 +308,69 @@ anntp_readdot(AnntpConnection* cv, char* buf, size_t maxlen)
 	return (ssize_t)pos;
 }
 
+/* NOTE: I have a gut feeling this is probably a bit insecure without tls... */
+int
+anntp_auth(AnntpConnection* cv, const char* user, const char* pass)
+{
+	/*
+	 * NNTP auth:
+	 *   C: AUTHINFO USER <user>
+	 *   S: 381 (need password) OR 281 (already authenticated) OR error
+	 *   C: AUTHINFO PASS <pass>
+	 *   S: 281 (success) OR error
+	 */
+
+	if (!cv || !user || !pass)
+		return -1;
+
+	char line[ANNTP_BUFSIZE];
+	char cmd[ANNTP_BUFSIZE];
+	ssize_t n;
+
+	/* send login */
+	snprintf(cmd, sizeof(cmd), "AUTHINFO USER %s", user);
+
+	n = anntp_writeline(cv, cmd);
+	if (n <= 0)
+		return -1;
+
+	/* read response */
+	n = anntp_readline(cv, line, sizeof(line));
+	if (n <= 0)
+		return -1;
+
+	/* already authenticated */
+	if (strncmp(line, "281", 3) == 0) {
+		return 0;
+	}
+
+	/* must be 381 to continue */
+	if (strncmp(line, "381", 3) != 0) {
+		return -1;
+	}
+
+	snprintf(cmd, sizeof(cmd), "AUTHINFO PASS %s", pass);
+
+	n = anntp_writeline(cv, cmd);
+
+	/* probably a good idea to wipe password from stack */
+	memset(cmd, 0, sizeof(cmd));
+
+	if (n <= 0)
+		return -1;
+
+	n = anntp_readline(cv, line, sizeof(line));
+	if (n <= 0)
+		return -1;
+
+	/* success */
+	if (strncmp(line, "281", 3) == 0) {
+		return 0;
+	}
+
+	/* failure */
+	return -1;
+}
+
 #endif /* ANNTP_IMPLEMENTATION */
 
