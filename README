@@ -1,49 +1,6 @@
-anntp -- a nntp implementation written in C
-===========================================
+ ▄▄▄  ▄▄  ▄▄ ▄▄  ▄▄ ▄▄▄▄▄▄ ▄▄▄▄  
+██▀██ ███▄██ ███▄██   ██   ██▄█▀ 
+██▀██ ██ ▀██ ██ ▀██   ██   ██    
+================================
 
-anntp is a public-domain, TLS-capable, C implementation for POSIX systems of the Network News Transfer Protocol (NNTP), used by Usenet and other similar networks.
-
-It is a single header with no dependencies by default (unless you enable TLS, then it depends on OpenSSL), and implements full RFC 977 and 3977.
-
-Why
----
-
-There is no NNTP implementation that works on C, and it is a pretty damn annoying protocol.
-
-Usage
------
-
-Importing
-~~~~~~~~~
-
-Anntp is a single-header library. The easiest way is to just add a `3rdpary` directory and inside a submodule with the repo, or just copy the header and update when you want :P.
-
-Note that in exactly ONE C file you must define `ANNTP_IMPLEMENTATION` before including `anntp.h`.
-
-Config
-~~~~~~
-
-Before including `anntp.h`, you can define any of these macros:
-
-* `ANNTP_BUFSIZE`: Buffer size for all operations,
-* `ANNTP_MALLOC`: A memory allocator function (only the name),
-* `ANNTP_FREE`: A memory free procedure (again, only the name),
-* `ANNTP_API`: A type specifier for all API functions.
-* `ANNTP_TLS`: Enable TLS
-
-Usage
-~~~~~
-
-see the doc/ dir
-
-TODOs
------
-
-* A higher-level API
-* More
-
-License
--------
-
-ughh, pd?
-
+A simple nntp implementation in C99.

@@ -84,9 +84,10 @@ ANNTP_API void            anntp_freeconn(AnntpConnection* conn);
 ANNTP_API ssize_t         anntp_read(AnntpConnection* conn, uchar_t* buf, size_t bufsize);
 ANNTP_API ssize_t         anntp_write(AnntpConnection* conn, const uchar_t* buf, size_t bufsize);
 ANNTP_API ssize_t         anntp_write_all(AnntpConnection* conn, const uchar_t* buf, size_t bufsize);
-ANNTP_API ssize_t         anntp_write_line(AnntpConnection* conn, const uchar_t* buf, size_t bufsize);
+ANNTP_API ssize_t         anntp_writeline(AnntpConnection* conn, const char* buf);
 ANNTP_API ssize_t         anntp_readline(AnntpConnection* conn, char* buf, size_t maxlen);
 ANNTP_API ssize_t         anntp_readdot(AnntpConnection* conn, char* buf, size_t maxlen);
+ANNTP_API int             anntp_auth(AnntpConnection* conn, const char* login, const char* password);
 
 #endif /* ANNTP_H */
 
@@ -279,7 +280,7 @@ anntp_readdot(AnntpConnection* cv, char* buf, size_t maxlen)
 	if (!cv || !buf) return -1;
 
 	size_t pos = 0;
-	char line[ANNTP_BUFSIZE];
+	char* line = (char*)malloc(ANNTP_BUFSIZE);
 	ssize_t n;
 
 	for (;;) {
@@ -297,7 +298,7 @@ anntp_readdot(AnntpConnection* cv, char* buf, size_t maxlen)
 			++out;
 
 		size_t len = strlen(out);
-		if (pos + len >= maxlen - 1)
+		if (pos + len >= maxlen - 1 && maxlen != 0)
 			break; /* Say NO to overflows */
 		
 		memcpy(buf + pos, out, len);
@@ -308,7 +309,7 @@ anntp_readdot(AnntpConnection* cv, char* buf, size_t maxlen)
 	return (ssize_t)pos;
 }
 
-/* NOTE: I have a gut feeling this is probably a bit insecure without tls... */
+/* NOTE: I have a gut feeling this auth mechanism is probably a bit insecure... */
 int
 anntp_auth(AnntpConnection* cv, const char* user, const char* pass)
 {
