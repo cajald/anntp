@@ -284,7 +284,7 @@ anntp_readdot(AnntpConnection* cv, char* buf, size_t maxlen)
 	ssize_t n;
 
 	for (;;) {
-		n = anntp_readline(cv, line, sizeof(line));
+		n = anntp_readline(cv, line, ANNTP_BUFSIZE);
 		if (n <= 0)
 			break; /* closed or error */
 
@@ -294,7 +294,7 @@ anntp_readdot(AnntpConnection* cv, char* buf, size_t maxlen)
 
 		/* lines starting with .. are dot-stuffed, do a /^\.\././ ;) */
 		char* out = line;
-		if (line[0] == '.', line[1] == '.')
+		if (line[0] == '.' && line[1] == '.')
 			++out;
 
 		size_t len = strlen(out);
