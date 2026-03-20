@@ -92,7 +92,7 @@
 #endif
 
 #ifndef ANNTP_STRDUP
-#	if (defined(__GNUC__) && defined(_GNU_SOURCE) || (defined(_POSIX_C_SOURCE) && _POSIX_C_SOURCE >= 200809L)
+#	if (defined(__GNUC__) && defined(_GNU_SOURCE)) || (defined(_POSIX_C_SOURCE) && _POSIX_C_SOURCE >= 200809L)
 #		define ANNTP_STRDUP strdup
 #	else
 #		define ANNTP_STRDUP anntp__NC__strdup
