@@ -169,7 +169,7 @@ ANNTP_API ssize_t          anntp_readline(AnntpConnection* conn, char* buf, size
 ANNTP_API ssize_t          anntp_readdot(AnntpConnection* conn, char* buf, size_t maxlen);
 ANNTP_API int              anntp_readdot_cb(AnntpConnection* conn, AnntpLineCb cb, void* extra);
 ANNTP_API int              anntp_auth(AnntpConnection* conn, const char* login, const char* password);
-ANNTP_API char*            anntp_strerr(AnntpErrCode err);
+ANNTP_API char*            anntp_strerror(AnntpErrCode err);
 
 #endif /* ANNTP_H */
 
@@ -312,6 +312,7 @@ anntp_write(AnntpConnection* cv, const uchar_t* buf, size_t len)
 	}
 #endif
 
+	ssize_t n = write(cv->fd, buf, (int)len);
 	return (n < 0) ? ANNTPE(ANE_IO) : n;
 }
 
