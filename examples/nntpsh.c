@@ -22,7 +22,7 @@ static bool             usetls;
 static AnntpConnection* c;
 
 /* anntp_readdot_cb callback */
-	static inline int
+static inline int
 puts_cb(const char* l, void* _)
 {
 	(void*)_;
@@ -31,7 +31,7 @@ puts_cb(const char* l, void* _)
 	return 0;
 }
 
-	static inline void
+static inline void
 cli(int argc, char** argv)
 {
 	if (argc < 3 || argc > 4) {
