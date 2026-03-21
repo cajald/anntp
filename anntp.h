@@ -187,6 +187,7 @@ ANNTP_API AnntpConnection* anntp_mkconn(const char* host, const char* port, Bool
 ANNTP_API void             anntp_freeconn(AnntpConnection* conn);
 ANNTP_API ssize_t          anntp_read(AnntpConnection* conn, uchar_t* buf, size_t bufsize);
 ANNTP_API ssize_t          anntp_write(AnntpConnection* conn, const uchar_t* buf, size_t bufsize);
+ANNTP_API int              anntp_group(AnntpConnection* conn, const char* group, AnntpGroup* out_group);
 ANNTP_API ssize_t          anntp_write_all(AnntpConnection* conn, const uchar_t* buf, size_t bufsize);
 ANNTP_API ssize_t          anntp_writeline(AnntpConnection* conn, const char* buf);
 ANNTP_API ssize_t          anntp_readline(AnntpConnection* conn, char* buf, size_t maxlen);
