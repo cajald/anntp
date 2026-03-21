@@ -1,0 +1,44 @@
+NEWS
+****
+
+Sorted newest to oldest. Unreleased is what is being done for the next release and always on the top.
+
+Unreleased
+----------
+
+* First DEVELOPMENT releae
+* Entirely by Mario Rosell
+* Features:
+	- connections in TLS and unsecure
+	- fetch newsgroups and group info
+	- auth
+	- initialization/destruction (lifecycle)
+	- error handling
+* Commits (taken from `git log`):
+	- Add wrappers over some things
+	- Format
+	- lol
+	- Import
+	- Add example
+	- oops
+	- Add ANNTP_STRDUP
+	- Make error handling clearer.
+	- Made a new struct, AnntpErrCode, and added some error codes
+	- Improve gitgnore
+	- Buffer reads
+	- Add anntp_readdot_cb
+	- buf,sec: Fix buffer overflow and dot-stuffing.
+	- Interface fixes
+	- oopsie whoopsie
+	- thing
+	- Add readline_dot
+	- Add write.
+	- Add anntp_write and TSLing...
+	- Add some stuff
+	- Initial commit
+* Limitations:
+	- No windows support
+	- Blocking IO
+	- Fixed buffer sizes
+	- Few headers parsed
+	- Limited API
