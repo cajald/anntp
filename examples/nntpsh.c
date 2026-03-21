@@ -16,6 +16,7 @@
 #define ANNTP_IMPLEMENTATION
 #include "../anntp.h"
 
+static char             argv0[256];
 static char             host[0x100];
 static char             port[0x10];
 static bool             usetls;
@@ -52,13 +53,17 @@ cli(int argc, char** argv)
 	/* copy port */
 	strncpy(port, argv[2], sizeof(port) - 1);
 	port[sizeof(port) - 1] = '\0';
+
+	/* copy argv0 */
+	strncpy(argv0, argv[0], sizeof(argv0) - 1);
+	argv0[sizeof(argv0) - 1] = '\0';
 }
 
 void
 setup(void) {
 	c = anntp_mkconn(host, port, usetls);
 	if (!c) {
-		fprintf(stderr, "%s: can't create connection\n");
+		fprintf(stderr, "%s: can't create connection\n", argv0);
 		exit(EXIT_FAILURE);
 	}
 
