@@ -1,5 +1,5 @@
 /*
- * anntp v0.1DEV: nntpsh.c - example 1 - nntp shell
+ * anntp v0.1: nntpsh.c - example 1 - nntp shell
  *
  * This program basically connects to a host and allows you to run commands.
  *

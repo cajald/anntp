@@ -249,7 +249,7 @@ anntp_mkconn(const char* host, const char* port, Bool tls)
 
 	int err = getaddrinfo(host, port, &hints, &res);
 	if (err != 0 || !res) {
-		ANNTP_PRINTF(stderr, "anntp - cant resolve host `%s': %s\n", host, gai_strerror(err));
+		ANNTP_PRINTF("anntp - cant resolve host `%s': %s\n", host, gai_strerror(err));
 		goto cleanup;
 	}
 
