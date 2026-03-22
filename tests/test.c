@@ -144,6 +144,22 @@ test_list(void)
 	anntp_freeconn(c);
 }
 
+void
+test_group(void)
+{
+	AnntpConnection* c = anntp_mkconn("news.eternal-september.org", "119", false);
+	require(c != NULL, "connection for GROUP test");
+
+	char line[256];
+	anntp_readline(c, line, sizeof(line));
+
+	AnntpGroup g;
+	int err = anntp_group(c, "eternal-september.talk", &g);
+	require(err == ANE_OK, "groups");
+
+	anntp_freeconn(c);
+}
+
 /*********************************************************************************************************************/
 
 int

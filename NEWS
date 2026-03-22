@@ -3,10 +3,10 @@ NEWS
 
 Sorted newest to oldest. Unreleased is what is being done for the next release and always on the top.
 
-Unreleased
-----------
+v0.1
+----
 
-* First DEVELOPMENT releae
+* First release!
 * Entirely by Mario Rosell
 * Features:
 	- connections in TLS and unsecure
@@ -42,3 +42,4 @@ Unreleased
 	- Fixed buffer sizes
 	- Few headers parsed
 	- Limited API
+* Download: https://dl.mariorosell.es/anntp/v0.1

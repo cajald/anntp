@@ -12,7 +12,7 @@ semi-portable C99.    It is low-level, but still usable, minimalist, and portabl
 
 Right now, it supports:
 
-* multiple connection,
+* multiple connections,
 * low-level server/client I/O, with a billion variation of the same two functions,
 * auth,
 * TLS (just TLS, no STARTTLS, sorry),
@@ -61,14 +61,34 @@ There is an AnntpErrCode enum with the types of errors:
 * ANE_OK	- success
 * ANE_PARAMS	- wrong parameters
 * ANE_IO	- I/O error (OOM, sending, receiving, ..., pretty broad of a variant)
-* ANE_TLS	- tLS error
+* ANE_TLS	- TLS error
 * ANE_PROTO	- protocol exception; server sent something unexpected
 * ANE_AUTH	- authentication failure
 
 EXAMPLES
 ========
 
-See examples/ for a couple examples.
+See examples/ for a couple examples, but for now you can read the greeting with:
+
+	#include <stdio.h>
+	#define ANNTP_IMPLEMENTATION
+	#include "anntp.h"
+
+	int
+	main()
+	{
+		anntp_init();
+		AnntpConnection* c = anntp_mkconn("news.example.com", "119", false);
+		if (!c) return 1;
+
+		char line[256];
+		if (anntp_readline(c, line, sizeof(line)) > 0) {
+			puts(line);
+		}
+
+		anntp_freeconn(c);
+		return 0;
+	}
 
 LICENSE
 =======
@@ -80,7 +100,7 @@ See more information at the LICENSE file.
 CONTACT
 =======
 
-* Mario Rosell <mario@mariorosell.es (broken right now)
+* Mario Rosell <mario@mariorosell.es (email broken right now)
 * Contributors: See CONTRIBUTORS file for more.
 
 TODOS

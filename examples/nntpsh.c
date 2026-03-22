@@ -78,7 +78,7 @@ sendin(char line[512])
 	if (line[0] == '\n' || line[0] == '\0')
 		return;
 
-	line[strcspn(line, "\n")] = 0;  // remove newline
+	line[strcspn(line, "\n")] = 0;  /* remove newline */
 
 	ssize_t n = anntp_writeline(c, line);
 
