@@ -205,6 +205,68 @@ test_article_cb(void)
 	anntp_freeconn(c);
 }
 
+void
+test_overview(void)
+{
+	AnntpConnection* c = anntp_mkconn("news.eternal-september.org", "119", false);
+	require(c != NULL, "connection for OVERVIEW test");
+
+	char line[256];
+	anntp_readline(c, line, sizeof(line));
+
+	AnntpGroup g;
+	int err = anntp_group(c, "eternal-september.talk", &g);
+	require(err == ANE_OK, "group for overview");
+
+	AnntpOverview ov;
+	memset(&ov, 0, sizeof(ov));
+
+	/* small range to avoid huge downloads */
+	ssize_t n = anntp_overview(c, g.first, g.first + 10, &ov);
+
+	require(n > 0, "anntp_overview fetch");
+	require(ov.count > 0, "overview has entries");
+	require(ov.lines != NULL, "overview lines allocated");
+
+	/* make sure the server also works */
+	require(ov.lines[0] != NULL, "first overview line exists");
+
+	anntp_overview_free(&ov);
+	anntp_freeconn(c);
+}
+
+static int
+overview_count_cb(const char* line, void* extra)
+{
+	size_t* n = (size_t*)extra;
+	if (line && line[0] != '\0')
+		(*n)++;
+	return 0;
+}
+
+void
+test_overview_cb(void)
+{
+	AnntpConnection* c = anntp_mkconn("news.eternal-september.org", "119", false);
+	require(c != NULL, "connection for OVERVIEW_CB test");
+
+	char line[256];
+	anntp_readline(c, line, sizeof(line));
+
+	AnntpGroup g;
+	int err = anntp_group(c, "eternal-september.talk", &g);
+	require(err == ANE_OK, "group for overview_cb");
+
+	size_t count = 0;
+
+	err = anntp_overview_cb(c, g.first, g.first + 10, overview_count_cb, &count);
+
+	require(err == ANE_OK, "anntp_overview_cb execution");
+	require(count > 0, "overview_cb received lines");
+
+	anntp_freeconn(c);
+}
+
 /*********************************************************************************************************************/
 
 int
@@ -221,6 +283,8 @@ main(void)
 	test_list();
 	test_article();
 	test_article_cb();
+	test_overview();
+	test_overview_cb();
 
 	printf("> INFO: %u out of %u tests failed (%u succeeded).\n",
 			nfailed, ntests, ntests - nfailed);
