@@ -2,7 +2,7 @@
 *.swo
 a.out
 thumbs.db
-tests
+tests/tests
 *.o
 .DS_Store
 
