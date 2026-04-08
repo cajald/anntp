@@ -211,6 +211,9 @@ ANNTP_API char*            anntp_strerror(AnntpErrCode err);
 
 #ifdef ANNTP_IMPLEMENTATION
 
+#ifdef ANNTP_IMPLEMENTATION_ONCE
+#define ANNTP_IMPLEMENTATION_ONCE
+
 static ssize_t _afillbuf(AnntpConnection* c);
 
 void
@@ -963,5 +966,6 @@ anntp_strerror(AnntpErrCode c)
 	}
 }
 
+#endif /* ANNTP_IMPLEMENTATION_ONCE */
 #endif /* ANNTP_IMPLEMENTATION */
 
