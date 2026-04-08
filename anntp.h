@@ -101,7 +101,7 @@
 #		define ANNTP_STRDUP strdup
 #	else
 #		define ANNTP_STRDUP anntp__NC__strdup
-char*
+static char*
 anntp__NC__strdup(const char* s) {
 	size_t len = strlen(s) + 1;
 	char* p = (char*)malloc(len);
