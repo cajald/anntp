@@ -24,7 +24,6 @@
  **
  ** NOTES
  ** - This library is slow (although work is being done to make it better).
- ** - This library is low level (higher-level wrappers coming soon, but don't expect a lot, this is by design).
  ** - This library has and will always have a limited API by design.
  ** - This library is in development, everything can change fast.
  ** - This library doesn't work in Windows, and I doubt it will be easy to port...
@@ -46,8 +45,6 @@
  ** CONTRIBUTORS
  ** - Mario Rosell <mario@mariorosell.es>	Most things
  **
- ** TODOS:
- **   See the TODOS file.
  **/
 
 #ifndef ANNTP_H
