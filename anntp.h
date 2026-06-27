@@ -150,6 +150,8 @@ struct anntp_connection {
 	uchar_t         read_buffer[ANNTP_BUFSIZE]; /* read buffer */
 	size_t          read_pos;     /* used for buffering */
 	size_t          read_len;     /* length of data in buffer */
+	struct timeval  timeout;      /* the timeout for every socket op */
+	int             timeout_ms;   /* the timeout for every socket op in milliseconds */
 #ifdef ANNTP_TLS
 	SSL*            ssl;          /* TLS session */
 #endif
@@ -187,6 +189,7 @@ typedef int (*AnntpLineCb)(const char* line, void* extra);
 ANNTP_API void             anntp_init(void);
 ANNTP_API AnntpConnection* anntp_mkconn(const char* host, const char* port, Bool tls);
 ANNTP_API void             anntp_freeconn(AnntpConnection* conn);
+ANNTP_API void             anntp_settimeout(AnntpConnection* conn, int milis);
 ANNTP_API ssize_t          anntp_read(AnntpConnection* conn, uchar_t* buf, size_t bufsize);
 ANNTP_API ssize_t          anntp_write(AnntpConnection* conn, const uchar_t* buf, size_t bufsize);
 ANNTP_API int              anntp_group(AnntpConnection* conn, const char* group, AnntpGroup* out_group);
@@ -305,6 +308,23 @@ cleanup:
 	if (cv->fd >= 0) close(cv->fd);
 	ANNTP_FREE(cv);
 	return NULL;
+}
+
+void
+anntp_settimeout(AnntpConnection* cv, int millis)
+{
+	if (!cv || cv->fd < 0 || millis < 0)
+		return;
+	if (millis < 0) millis = 0;
+
+	cv->timeout.tv_sec = millis / 1000;
+	cv->timeout.tv_usec = (millis % 1000) * 1000;
+	cv->timeout_ms = millis;
+
+	setsockopt(cv->fd, SOL_SOCKET, SO_RCVTIMEO,
+		&cv->timeout, sizeof(cv->timeout));
+	setsockopt(cv->fd, SOL_SOCKET, SO_SNDTIMEO,
+		&cv->timeout, sizeof(cv->timeout));
 }
 
 ssize_t
