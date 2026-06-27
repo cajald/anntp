@@ -83,7 +83,7 @@ sendin(char line[512])
 	ssize_t n = anntp_writeline(c, line);
 
 	if (ANNTP_ISERR(n)) {
-		fprintf(stderr, "< error: %s\n", anntp_strerror(ANNTP_CODE(n)));
+		fprintf(stderr, "< error: %s\n", anntp_strerror(AERR(n)));
 		exit(EXIT_FAILURE);
 	}
 }
@@ -105,7 +105,7 @@ main(int argc, char** argv)
 	char bbuf[4096];
 	ssize_t n = anntp_readline(c, bbuf, 4096);
 	if (ANNTP_ISERR(n)) {
-		fprintf(stderr, "< error: %s", anntp_strerror(ANNTP_CODE(n)));	
+		fprintf(stderr, "< error: %s", anntp_strerror(AERR(n)));	
 		return EXIT_FAILURE;
 	}
 
@@ -130,7 +130,7 @@ main(int argc, char** argv)
 		n = anntp_readline(c, resp, sizeof(resp));
 
 		if (ANNTP_ISERR(n)) {
-			fprintf(stderr, "< error: %s", anntp_strerror(ANNTP_CODE(n)));
+			fprintf(stderr, "< error: %s", anntp_strerror(AERR(n)));
 			continue;
 		}
 
