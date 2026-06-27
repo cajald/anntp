@@ -2,10 +2,9 @@
  ** anntp v0.1.0 - public-domain nntp client implementation in C - by Mario Rosell an contributors
  **                THE SOFTWARE IS PROVIDED ``AS IS'', WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
  **                    use at your own risk.
- ** 	#include ...
- **
  ** Add:
  ** 	#define ANNTP_IMPLEMENTATION
+ **
  ** before including anntp on exactly ONE C or C++ file to generate all implementation code. Else you will get
  ** ``undefined reference to ...'' erorrs :).
  **
@@ -32,15 +31,16 @@
  ** + This library is very easy to use.
  ** + This library has good error handling.
  ** + This library uses idiomatic C.
- ** + This library exists, which makes it one of the first exclusively-NNTP libraries.
- ** + Technically, this library is capable of doing everything (although it can be tedious!).
+ ** + This library exists, which makes it one of the first mantained
+ ** 	exclusively-NNTP libraries.
  **
  ** The model is based on connections, which are basically client-server, command-response abstractions. The rest is
  ** pretty straight forward.
  **
  ** LICENSE
  **   See the ./LICENSE file on the distribution (or click the LICENSE link on the Git viewer) to see copyright info.
- **   Exclusively CC0, so cool :).
+ **
+ **   Exclusively CC0.
  **
  ** CONTRIBUTORS
  ** - Mario Rosell <mario@mariorosell.es>	Most things
@@ -112,10 +112,10 @@ anntp__NC__strdup(const char* s) {
 
 #define Bool char
 #define true 1
-#define false 0
-#define ANNTPE(e) (-(ssize_t)(e))
+#define false 0 
+#define AERR(x) ((AnntpErrCode)(x < 0 ? x + x : x))
 #define ANNTP_ISERR(x) ((x) < 0)
-#define ANNTP_CODE(x) ((AnntpErrCode)(-(x)))
+#define ANNTP_ENCODEERR(x) (-(ssize_t)(x))
 
 typedef unsigned char uchar_t;
 typedef long AnntpArticleNumber;
@@ -311,7 +311,7 @@ ssize_t
 anntp_overview(AnntpConnection* cv, size_t start, size_t end, AnntpOverview* ov)
 {
 	if (!cv || !ov || start > end)
-		return ANNTPE(ANE_PARAMS);
+		return ANNTP_ENCODEERR(ANE_PARAMS);
 
 	char cmd[ANNTP_BUFSIZE];
 	char line[ANNTP_BUFSIZE];
@@ -321,20 +321,20 @@ anntp_overview(AnntpConnection* cv, size_t start, size_t end, AnntpOverview* ov)
 	snprintf(cmd, sizeof(cmd), "XOVER %zu-%zu", start, end);
 
 	if (anntp_writeline(cv, cmd) <= 0)
-		return ANNTPE(ANE_IO);
+		return ANNTP_ENCODEERR(ANE_IO);
 
 	ssize_t r = anntp_readline(cv, line, sizeof(line));
 	if (r <= 0)
-		return ANNTPE(ANE_IO);
+		return ANNTP_ENCODEERR(ANE_IO);
 
 	/* expect 224 */
 	if (strncmp(line, "224", 3) != 0)
-		return ANNTPE(ANE_PROTO);
+		return ANNTP_ENCODEERR(ANE_PROTO);
 
 	size_t cap = 16;
 	ov->lines = (char**)ANNTP_MALLOC(sizeof(char*) * cap);
 	if (!ov->lines)
-		return ANNTPE(ANE_IO);
+		return ANNTP_ENCODEERR(ANE_IO);
 
 	size_t count = 0;
 
@@ -386,7 +386,7 @@ error:
 	}
 
 	memset(ov, 0, sizeof(*ov));
-	return ANNTPE(ANE_IO);
+	return ANNTP_ENCODEERR(ANE_IO);
 }
 
 int
@@ -449,7 +449,7 @@ ssize_t
 anntp_article(AnntpConnection* cv, size_t n, AnntpArticle* art)
 {
 	if (!cv || !art)
-		return ANNTPE(ANE_PARAMS);
+		return ANNTP_ENCODEERR(ANE_PARAMS);
 
 	char cmd[ANNTP_BUFSIZE];
 	char line[ANNTP_BUFSIZE];
@@ -459,19 +459,19 @@ anntp_article(AnntpConnection* cv, size_t n, AnntpArticle* art)
 	snprintf(cmd, sizeof(cmd), "ARTICLE %zu", n);
 
 	if (anntp_writeline(cv, cmd) <= 0)
-		return ANNTPE(ANE_IO);
+		return ANNTP_ENCODEERR(ANE_IO);
 
 	ssize_t r = anntp_readline(cv, line, sizeof(line));
 	if (r <= 0)
-		return ANNTPE(ANE_IO);
+		return ANNTP_ENCODEERR(ANE_IO);
 
 	if (strncmp(line, "220", 3) != 0)
-		return ANNTPE(ANE_PROTO);
+		return ANNTP_ENCODEERR(ANE_PROTO);
 
 	size_t cap = ANNTP_BUFSIZE * 8;
 	char* buf = (char*)ANNTP_MALLOC(cap);
 	if (!buf)
-		return ANNTPE(ANE_IO);
+		return ANNTP_ENCODEERR(ANE_IO);
 
 	ssize_t len = anntp_readdot(cv, buf, cap);
 	if (len < 0)
@@ -525,7 +525,7 @@ anntp_article(AnntpConnection* cv, size_t n, AnntpArticle* art)
 error:
 	anntp_article_free(art);
 	ANNTP_FREE(buf);
-	return ANNTPE(ANE_IO);
+	return ANNTP_ENCODEERR(ANE_IO);
 }
 
 void
@@ -660,7 +660,7 @@ anntp_group(AnntpConnection* cv, const char* group, AnntpGroup* out)
 
 	out->name = ANNTP_STRDUP(name);
 	if (!out->name)
-		return ANNTPE(ANE_IO);
+		return ANNTP_ENCODEERR(ANE_IO);
 	out->first = (AnntpArticleNumber)first;
 	out->last = (AnntpArticleNumber)last;
 	out->mode = mode;
@@ -671,33 +671,33 @@ anntp_group(AnntpConnection* cv, const char* group, AnntpGroup* out)
 ssize_t
 anntp_read(AnntpConnection* cv, uchar_t* buf, size_t len)
 {
-	if (!cv || !buf) return ANNTPE(ANE_PARAMS);
+	if (!cv || !buf) return ANNTP_ENCODEERR(ANE_PARAMS);
 
 #ifdef ANNTP_TLS
 	if (cv->use_tls && cv->ssl) {
 		int n = SSL_read(cv->ssl, buf, (int)len);
-		return (n <= 0) ? ANNTPE(ANE_TLS) : n;
+		return (n <= 0) ? ANNTP_ENCODEERR(ANE_TLS) : n;
 	}
 #endif
 
 	ssize_t n = read(cv->fd, buf, len);
-	return (n < 0) ? ANNTPE(ANE_IO) : n;
+	return (n < 0) ? ANNTP_ENCODEERR(ANE_IO) : n;
 }
 
 ssize_t
 anntp_write(AnntpConnection* cv, const uchar_t* buf, size_t len)
 {
-	if (!cv || !buf) return ANNTPE(ANE_PARAMS);
+	if (!cv || !buf) return ANNTP_ENCODEERR(ANE_PARAMS);
 
 #ifdef ANNTP_TLS
 	if (cv->use_tls && cv->ssl) {
 		int n = SSL_write(cv->ssl, buf, (int)len);
-		return (n <= 0) ? ANNTPE(ANE_TLS) : n;
+		return (n <= 0) ? ANNTP_ENCODEERR(ANE_TLS) : n;
 	}
 #endif
 
 	ssize_t n = write(cv->fd, buf, (int)len);
-	return (n < 0) ? ANNTPE(ANE_IO) : n;
+	return (n < 0) ? ANNTP_ENCODEERR(ANE_IO) : n;
 }
 
 ssize_t
@@ -715,7 +715,7 @@ anntp_write_all(AnntpConnection* cv, const uchar_t* buf, size_t len)
 ssize_t
 anntp_readline(AnntpConnection* cv, char* buf, size_t maxlen)
 {
-	if (!cv || !buf || maxlen == 0) return ANNTPE(ANE_PARAMS);
+	if (!cv || !buf || maxlen == 0) return ANNTP_ENCODEERR(ANE_PARAMS);
 
 	size_t pos = 0;
 
@@ -763,7 +763,7 @@ anntp_readdot(AnntpConnection* cv, char* buf, size_t maxlen)
 	if (!cv || !buf) return -1;
 
 	char* line = (char*)ANNTP_MALLOC(ANNTP_BUFSIZE);
-	if (!line) return ANNTPE(ANE_IO);
+	if (!line) return ANNTP_ENCODEERR(ANE_IO);
 	size_t pos = 0;
 	ssize_t n;
 
@@ -931,10 +931,10 @@ _afillbuf(AnntpConnection* c)
 
 #ifdef ANNTP_TLS
 	if (c->use_tls && c->ssl)
-		return ANNTPE(ANE_TLS);
+		return ANNTP_ENCODEERR(ANE_TLS);
 #endif
 
-	return ANNTPE(ANE_IO);
+	return ANNTP_ENCODEERR(ANE_IO);
 }
 
 char*
