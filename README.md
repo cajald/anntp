@@ -27,15 +27,17 @@ Right now, it supports:
 
 1. Copy `anntp.h` to your project
 2. Include the library in as many files as you want, but in exactly **ONE** file, add:
-    ```c
-    #define ANNTP_IMPLEMENTATION
-    ```
-
-    Before including `anntp.h`
+	```c
+	#define ANNTP_IMPLEMENTATION
+	```
+	
+	Before including `anntp.h`
 3. If you want TLS support, add this to every file that uses anntp:
-    ```c
-    #define ANNTP_TLS
-    ```
+	```c
+	#define ANNTP_TLS
+	```
+	1. If you want STARTTLS, use the `anntp_starttls()` function once you've made
+		the non-TLS connection.
 4. ENJOY!
 
 ### Memory Management

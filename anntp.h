@@ -154,6 +154,7 @@ struct anntp_connection {
 	int             timeout_ms;   /* the timeout for every socket op in milliseconds */
 #ifdef ANNTP_TLS
 	SSL*            ssl;          /* TLS session */
+	SSL_CTX*        ssl_ctx;      /* TLS session with extra shit i don't care about */
 #endif
 };
 
@@ -206,6 +207,7 @@ ANNTP_API ssize_t          anntp_readdot(AnntpConnection* conn, char* buf, size_
 ANNTP_API int              anntp_readdot_cb(AnntpConnection* conn, AnntpLineCb cb, void* extra);
 ANNTP_API int              anntp_auth(AnntpConnection* conn, const char* login, const char* password);
 ANNTP_API char*            anntp_strerror(AnntpErrCode err);
+ANNTP_API AnntpErrCode     anntp_starttls(AnntpConnection* conn);
  
 #endif /* ANNTP_H */
 
@@ -215,6 +217,7 @@ ANNTP_API char*            anntp_strerror(AnntpErrCode err);
 #define ANNTP_IMPLEMENTATION_ONCE
 
 static ssize_t _afillbuf(AnntpConnection* c);
+static AnntpErrCode _anntp_tls_upgrade(AnntpConnection* c);
 
 void
 anntp_init(void)
@@ -275,23 +278,8 @@ anntp_mkconn(const char* host, const char* port, Bool tls)
 
 #ifdef ANNTP_TLS
 	if (tls) {
-		SSL_CTX* ctx = SSL_CTX_new(TLS_client_method());
-		if (!ctx) goto cleanup_addr;
-
-		cv->ssl = SSL_new(ctx);
-		if (!cv->ssl) {
-			SSL_CTX_free(ctx); goto cleanup_addr;
-		}
-
-		SSL_set_fd(cv->ssl, cv->fd);
-		if (SSL_connect(cv->ssl) <= 0) {
-			SSL_free(cv->ssl);
-			cv->ssl = NULL;
-			SSL_CTX_free(ctx);
+		if (_anntp_tls_upgrade(cv) != ANE_OK)
 			goto cleanup_addr;
-		}
-
-		SSL_CTX_free(ctx);
 	}
 
 #endif
@@ -641,6 +629,9 @@ anntp_freeconn(AnntpConnection* cv)
 		SSL_shutdown(cv->ssl);
 		SSL_free(cv->ssl);
 	}
+
+	if (cv->ssl_ctx)
+		SSL_CTX_free(cv->ssl_ctx);
 #endif
 
 	if (cv->fd >= 0) close(cv->fd);
@@ -763,7 +754,8 @@ anntp_readline(AnntpConnection* cv, char* buf, size_t maxlen)
 ssize_t
 anntp_writeline(AnntpConnection* cv, const char* line)
 {
-	if (!cv || !line) return -1;
+	if (!cv || !line)
+		return ANNTP_ENCODEERR(ANE_PARAMS);
 
 	size_t len = strlen(line);
 	ssize_t n;
@@ -924,6 +916,95 @@ anntp_auth(AnntpConnection* cv, const char* user, const char* pass)
 	/* failure */
 	return ANE_AUTH;
 }
+
+AnntpErrCode
+anntp_starttls(AnntpConnection* cv)
+{
+#	ifndef ANNTP_TLS
+	return ANE_TLS;
+#	endif
+
+	if (!cv || cv->use_tls) /* STARTTLS does not work in an already-TLS conn */
+		return ANE_PARAMS;
+
+	ssize_t wr = anntp_writeline(cv, "STARTTLS");
+	if (ANNTP_ISERR(wr))
+		return ANE_IO;
+
+	char resp[256];
+	ssize_t rd = anntp_readline(cv, (char*)resp, 256);
+	if (ANNTP_ISERR(rd))
+		return ANE_IO;
+
+	int rescod;
+	/* Although the response is <Num> <Text>, sscanf stops when the format is
+	 * satisfied, so this works and ignores the irrelevant rest. */
+	if (sscanf(resp, "%d", &rescod) != 1)
+		return ANE_PROTO;
+
+	switch (rescod) {
+	case 382:
+		/* Upgrade, if it succeds set cv->use_tls, and return the result of the
+		 * update even if it failed */
+		AnntpErrCode e = _anntp_tls_upgrade(cv);
+		if (e == ANE_OK)
+			cv->use_tls = true;
+		return e;
+	case 580:
+		return ANE_TLS;
+	default:
+		return ANE_PROTO;
+	}
+
+	return ANE_PROTO;
+}
+
+#ifdef ANNTP_TLS
+static AnntpErrCode
+_anntp_tls_upgrade(AnntpConnection* cv)
+{
+	if (!cv)
+		return ANE_PARAMS;
+
+	/* discard anything buffered before TLS */
+	cv->read_pos = 0;
+	cv->read_len = 0;
+
+	cv->ssl_ctx = SSL_CTX_new(TLS_client_method());
+	if (!cv->ssl_ctx)
+		return ANE_TLS;
+
+	/* verify certs */
+	SSL_CTX_set_default_verify_paths(cv->ssl_ctx);
+	SSL_CTX_set_verify(cv->ssl_ctx, SSL_VERIFY_PEER, NULL);
+
+	cv->ssl = SSL_new(cv->ssl_ctx);
+	if (!cv->ssl) {
+		SSL_CTX_free(cv->ssl_ctx);
+		cv->ssl_ctx = NULL;
+		return ANE_TLS;
+	}
+
+	SSL_set_fd(cv->ssl, cv->fd);
+
+#if OPENSSL_VERSION_NUMBER >= 0x10100000L
+	SSL_set1_host(cv->ssl, cv->host);
+#endif
+
+	if (SSL_connect(cv->ssl) <= 0) {
+		SSL_free(cv->ssl);
+		SSL_CTX_free(cv->ssl_ctx);
+
+		cv->ssl = NULL;
+		cv->ssl_ctx = NULL;
+
+		return ANE_TLS;
+	}
+
+	cv->use_tls = true;
+	return ANE_OK;
+}
+#endif
 
 /* fill read buffer with data */
 static ssize_t

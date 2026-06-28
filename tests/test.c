@@ -84,6 +84,21 @@ test_connection_tls(void)
 }
 
 void
+test_starttls(void)
+{
+#ifdef ANNTP_TLS
+	AnntpConnection* c = mktestconn(false);
+	require(c != NULL, "connection for STARTTLS");
+	char line[1024];
+	anntp_readline(c, line, 1024);
+	require(anntp_starttls(c) == ANE_OK, "STARTTLS");
+	require(c->ssl && c->ssl_ctx, "has STARTTLS made the OpenSSL context");
+#else
+	require(true, "skipped [TLS disabled]");
+#endif
+}
+
+void
 test_read(void)
 {
 	AnntpConnection* c = mktestconn(false);
@@ -313,6 +328,7 @@ main(void)
 
 	test_connection_tcp();
 	test_connection_tls();
+	test_starttls();
 	test_read();
 	test_read_tls();
 	test_auth();
