@@ -89,6 +89,10 @@
 #       define ANNTP_BUFSIZE 0x1000
 #endif
 
+#ifndef ANNTP_ARTBODY_MAXLEN
+#	define ANNTP_ARTBODY_MAXLEN 0x10000
+#endif
+
 #ifndef ANNTP_API
 #       define ANNTP_API extern
 #endif
@@ -480,12 +484,11 @@ anntp_article(AnntpConnection* cv, size_t n, AnntpArticle* art)
 	if (strncmp(line, "220", 3) != 0)
 		return ANNTP_ENCODEERR(ANE_PROTO);
 
-	size_t cap = ANNTP_BUFSIZE * 8;
-	char* buf = (char*)ANNTP_MALLOC(cap);
+	char* buf = (char*)ANNTP_MALLOC(ANNTP_ARTBODY_MAXLEN);
 	if (!buf)
 		return ANNTP_ENCODEERR(ANE_IO);
 
-	ssize_t len = anntp_readdot(cv, buf, cap);
+	ssize_t len = anntp_readdot(cv, buf, ANNTP_ARTBODY_MAXLEN);
 	if (len < 0)
 		goto error;
 
