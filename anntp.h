@@ -81,6 +81,10 @@
 #       define ANNTP_FREE free
 #endif
 
+#ifndef ANNTP_REALLOC
+#	define ANNTP_REALLOC realloc
+#endif
+
 #ifndef ANNTP_BUFSIZE
 #       define ANNTP_BUFSIZE 0x1000
 #endif
@@ -358,7 +362,7 @@ anntp_overview(AnntpConnection* cv, size_t start, size_t end, AnntpOverview* ov)
 		/* grow */
 		if (count >= cap) {
 			size_t ncap = cap * 2;
-			char** tmp = (char**)realloc(ov->lines, sizeof(char*) * ncap);
+			char** tmp = (char**)ANNTP_REALLOC(ov->lines, sizeof(char*) * ncap);
 			if (!tmp)
 				goto error;
 
